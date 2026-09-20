@@ -1,0 +1,127 @@
+{
+  "experiment": {
+    "type": "transformer_512dim_head_tuning",
+    "total_configs": 3,
+    "successful_configs": 3,
+    "total_duration_minutes": 488.5960530638695,
+    "timestamp": "2025-10-10T04:43:04.761454",
+    "optimization_features": [
+      "AdaptiveChannelFusion",
+      "EnhancedSamplingModule",
+      "OptimizedHierarchicalAttention",
+      "OptimizedMultiScaleFusion"
+    ]
+  },
+  "results": [
+    {
+      "config_id": 1,
+      "architecture": {
+        "hidden_feats": 512,
+        "hierarchical_num_heads": 2,
+        "trans_num_heads": 2,
+        "hgt_num_heads": 2,
+        "head_dimension": 256
+      },
+      "success": true,
+      "timestamp": "2025-10-09T23:30:32.260997",
+      "duration_minutes": 176.05438011089961,
+      "results": {
+        "mean_auc": 0.9721583854991529,
+        "std_auc": 0.0015992690308111069,
+        "max_auc": 0
+      },
+      "optimization_modules": {
+        "adaptive_fusion": true,
+        "enhanced_sampling": true,
+        "glu_attention": true,
+        "multi_scale_fusion": true
+      },
+      "analysis": {
+        "test_component": "512dim_2head"
+      }
+    },
+    {
+      "config_id": 2,
+      "architecture": {
+        "hidden_feats": 512,
+        "hierarchical_num_heads": 4,
+        "trans_num_heads": 4,
+        "hgt_num_heads": 4,
+        "head_dimension": 128
+      },
+      "success": true,
+      "timestamp": "2025-10-10T02:04:49.216564",
+      "duration_minutes": 154.28259206612904,
+      "results": {
+        "mean_auc": 0.9719365021528734,
+        "std_auc": 0.0016183251465459445,
+        "max_auc": 0
+      },
+      "optimization_modules": {
+        "adaptive_fusion": true,
+        "enhanced_sampling": true,
+        "glu_attention": true,
+        "multi_scale_fusion": true
+      },
+      "analysis": {
+        "test_component": "512dim_4head"
+      }
+    },
+    {
+      "config_id": 3,
+      "architecture": {
+        "hidden_feats": 512,
+        "hierarchical_num_heads": 8,
+        "trans_num_heads": 8,
+        "hgt_num_heads": 4,
+        "head_dimension": 64
+      },
+      "success": true,
+      "timestamp": "2025-10-10T04:43:04.761297",
+      "duration_minutes": 158.25907802184423,
+      "results": {
+        "mean_auc": 0.972350587020818,
+        "std_auc": 0.0014588850311554186,
+        "max_auc": 0
+      },
+      "optimization_modules": {
+        "adaptive_fusion": true,
+        "enhanced_sampling": true,
+        "glu_attention": true,
+        "multi_scale_fusion": true
+      },
+      "analysis": {
+        "test_component": "512dim_8head"
+      }
+    }
+  ],
+  "summary": {
+    "best_config": {
+      "config_id": 3,
+      "architecture": {
+        "hidden_feats": 512,
+        "hierarchical_num_heads": 8,
+        "trans_num_heads": 8,
+        "hgt_num_heads": 4,
+        "head_dimension": 64
+      },
+      "success": true,
+      "timestamp": "2025-10-10T04:43:04.761297",
+      "duration_minutes": 158.25907802184423,
+      "results": {
+        "mean_auc": 0.972350587020818,
+        "std_auc": 0.0014588850311554186,
+        "max_auc": 0
+      },
+      "optimization_modules": {
+        "adaptive_fusion": true,
+        "enhanced_sampling": true,
+        "glu_attention": true,
+        "multi_scale_fusion": true
+      },
+      "analysis": {
+        "test_component": "512dim_8head"
+      }
+    }
+  }
+}
