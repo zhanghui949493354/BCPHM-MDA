@@ -10,7 +10,7 @@ Install mutually compatible PyTorch and DGL builds for your platform and CUDA ve
 
 ## Data
 
-Place the HMDD input files in the [data directory](data/README.md). The repository includes the directory layout and file names.
+The processed HMDD v3.2, HMDD v4.0, and lncRNA input matrices are included in the [data directory](data/README.md).
 
 ## Run
 

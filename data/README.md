@@ -1,17 +1,9 @@
 # Input data
 
-Place the processed HMDD and lncRNA input files in the layout below. The directory names \`3.2\` and \`4\` correspond to HMDD v3.2 and v4.0, respectively. The shared \`LCS.csv\` is required for both versions.
+This directory contains the processed matrices used as inputs to BCPHM-MDA. Directories 3.2 and 4 correspond to the HMDD v3.2 and v4.0 datasets.
 
-    data/
-      3.2/ or 4/
-        mi_final.csv
-        di_final.csv
-        MDA.csv
-      lncRNA/
-        3.2/ or 4/
-          6-lncRNA_disease_association_matrix.csv
-          6-miRNA_lncRNA_association_matrix.csv
-        data4 similarity network/
-          LCS.csv
+- Each dataset directory includes miRNA similarity (mi_final.csv), disease similarity (di_final.csv), and miRNA–disease associations (MDA.csv).
+- The matching dataset directory under lncRNA contains the lncRNA–disease and miRNA–lncRNA association matrices.
+- Both datasets use the shared lncRNA similarity matrix (LCS.csv).
 
-Dataset files are supplied separately.
+Run the model from the repository root as described in the main README.
