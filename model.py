@@ -1218,6 +1218,33 @@ class CompleteMiRNADiseaseModel(nn.Module):
         else:
             return transformer_h
 
+    def _path_instance_diversity_loss(self, instance_embeddings):
+        """Compute a stable normalized form of the path-diversity loss.
+
+        This is algebraically equivalent to explicitly constructing all
+        K*(K-1) ordered pairs, but avoids a [batch, K, K] distance matrix.
+        The returned value is non-positive.  L2 normalization preserves the
+        intended separation objective while preventing unbounded norm growth.
+        """
+        if not isinstance(instance_embeddings, torch.Tensor) or instance_embeddings.dim() != 3:
+            return torch.tensor(0.0, device=next(self.parameters()).device)
+
+        num_instances = instance_embeddings.size(1)
+        if num_instances < 2:
+            return instance_embeddings.sum() * 0.0
+
+        # Bound the regularizer by normalizing every path representation.
+        # Without this step, the negative-distance objective is unbounded and
+        # can be minimized simply by increasing embedding norms.
+        normalized_embeddings = F.normalize(instance_embeddings, p=2, dim=-1, eps=1e-12)
+        mean_squared_norm = normalized_embeddings.pow(2).sum(dim=-1).mean(dim=1)
+        squared_mean_norm = normalized_embeddings.mean(dim=1).pow(2).sum(dim=-1)
+        mean_pairwise_squared_distance = (
+            2.0 * num_instances / (num_instances - 1.0)
+            * (mean_squared_norm - squared_mean_norm)
+        )
+        return -mean_pairwise_squared_distance.mean()
+
     def _traditional_multichannel_forward(self, g, h):
         """传统的多通道并行前向传播 - 简化版"""
 
@@ -1379,6 +1406,12 @@ class CompleteMiRNADiseaseModel(nn.Module):
                 batch_size, num_instances = mp_ins.shape[0], mp_ins.shape[1]
                 ins_emb = torch.randn(batch_size, num_instances, self.hidden_feats,
                                       device=device, requires_grad=True) * 0.01
+
+            # Eq. (25): path-instance diversity regularization.  It is kept
+            # behind an explicit flag so the historical configuration remains
+            # reproducible and only the dedicated sensitivity run enables it.
+            if getattr(self.args, 'use_path_diversity_loss', False):
+                diversity_loss = self._path_instance_diversity_loss(ins_emb)
 
             # 自适应池化增强（如果启用）
             if hasattr(self, 'adaptive_pooling') and self.adaptive_pooling is not None:

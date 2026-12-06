@@ -1,0 +1,10 @@
+# Install compatible PyTorch and DGL builds for your environment first.
+numpy
+pandas
+scipy
+scikit-learn
+imbalanced-learn
+matplotlib
+seaborn
+tqdm
+opencv-python

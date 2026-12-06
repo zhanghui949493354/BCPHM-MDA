@@ -744,7 +744,7 @@ def train_cv_only_solution3_monitoring(fixed_epochs=120, monitor_interval=20, cv
                     main_loss, _ = loss_fn(results, y)
 
                     diversity_loss = results.get('diversity_loss', torch.tensor(0.0, device=device))
-                    diversity_weight = getattr(args, 'diversity_weight', 0.1)
+                    diversity_weight = getattr(args, 'diversity_loss_weight', 0.0)
                     total_loss = main_loss
 
                     # 🧬 添加生物约束损失（新增）
@@ -785,8 +785,17 @@ def train_cv_only_solution3_monitoring(fixed_epochs=120, monitor_interval=20, cv
                     total_loss = main_loss + bio_constraint_loss
 
 
-                    if isinstance(diversity_loss, torch.Tensor) and diversity_loss > 0:
+                    # Eq. (25) is non-positive by definition, so it must not be
+                    # guarded by ``diversity_loss > 0``. Add it exactly once.
+                    if isinstance(diversity_loss, torch.Tensor) and getattr(
+                            args, 'use_path_diversity_loss', False):
                         total_loss += diversity_weight * diversity_loss
+
+                    if batch_idx == 0 and epoch in (1, 20, 40, 100, 200):
+                        div_value = (diversity_loss.detach().item()
+                                     if isinstance(diversity_loss, torch.Tensor) else 0.0)
+                        print(f"L_div check: epoch={epoch}, value={div_value:.8f}, "
+                              f"lambda_div={diversity_weight:g}")
 
 
 

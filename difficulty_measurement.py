@@ -25,6 +25,26 @@ class CompleteDifficultyMeasurement:
         # 加载相似性矩阵和邻居信息
         self._load_similarity_matrices()
         self._build_neighbor_maps()
+        self.initial_mirna_features = np.hstack((self.mirna_sim, np.zeros((self.mirna_sim.shape[0], self.disease_sim.shape[0]))))
+        self.initial_disease_features = np.hstack((np.zeros((self.disease_sim.shape[0], self.mirna_sim.shape[0])), self.disease_sim))
+        self._neighbor_density_matrix = None
+
+    def prepare_known_associations(self, known_associations: np.ndarray) -> None:
+        """预计算所有候选对的邻域关联计数，保持原始 Dim3 定义不变。"""
+        n_m = self.mirna_sim.shape[0]
+        n_d = self.disease_sim.shape[0]
+        known = np.zeros((n_m, n_d), dtype=np.float32)
+        if known_associations is not None and len(known_associations) > 0:
+            pairs = np.asarray(known_associations, dtype=int)
+            valid = (pairs[:, 0] >= 0) & (pairs[:, 0] < n_m) & (pairs[:, 1] >= 0) & (pairs[:, 1] < n_d)
+            known[pairs[valid, 0], pairs[valid, 1]] = 1.0
+        mirna_inc = np.zeros((n_m, n_m), dtype=np.float32)
+        disease_inc = np.zeros((n_d, n_d), dtype=np.float32)
+        for node, neighbors in self.mirna_neighbors.items():
+            mirna_inc[node, list(neighbors)] = 1.0
+        for node, neighbors in self.disease_neighbors.items():
+            disease_inc[node, list(neighbors)] = 1.0
+        self._neighbor_density_matrix = mirna_inc @ known @ disease_inc.T
 
     def _load_similarity_matrices(self):
         """加载相似性矩阵"""
@@ -114,6 +134,10 @@ class CompleteDifficultyMeasurement:
         if len(mirna_neighbors) == 0 or len(disease_neighbors) == 0:
             return 0.0
 
+        if self._neighbor_density_matrix is not None:
+            count = self._neighbor_density_matrix[mirna_id, disease_id]
+            return float(count / (len(mirna_neighbors) * len(disease_neighbors)))
+
         # 统计邻居间的已知关联
         association_count = 0
         for m_neighbor in mirna_neighbors:
@@ -161,14 +185,23 @@ class CompleteDifficultyMeasurement:
         return edge_count / possible_edges if possible_edges > 0 else 0.0
 
     def _semantic_distance(self, mirna_id: int, disease_id: int) -> float:
-        """计算语义距离（基于相似性估计）"""
-        # 使用相似性矩阵估计语义距离
-        mirna_avg_sim = np.mean(self.mirna_sim[mirna_id]) if mirna_id < len(self.mirna_sim) else 0.5
-        disease_avg_sim = np.mean(self.disease_sim[disease_id]) if disease_id < len(self.disease_sim) else 0.5
+        """Dim5: 初始节点特征之间的语义距离。"""
+        if mirna_id >= len(self.initial_mirna_features) or disease_id >= len(self.initial_disease_features):
+            return 1.0
+        m = self.initial_mirna_features[mirna_id]
+        d = self.initial_disease_features[disease_id]
+        denom = np.linalg.norm(m) * np.linalg.norm(d)
+        cosine = float(np.dot(m, d) / denom) if denom > 1e-12 else 0.0
+        return 1.0 - cosine
 
-        # 估算语义相似性
-        estimated_similarity = (mirna_avg_sim + disease_avg_sim) / 2
-        return 1.0 - estimated_similarity  # 语义距离 = 1 - 相似性
+    def score_dimension_matrix(self, dimensions: np.ndarray) -> np.ndarray:
+        """方向统一后逐维 min-max 归一化，再用 Softmax 权重加权。"""
+        values = np.asarray(dimensions, dtype=float)
+        lo = values.min(axis=0)
+        hi = values.max(axis=0)
+        normalized = (values - lo) / np.maximum(hi - lo, 1e-12)
+        weights = torch.softmax(self.alpha_weights.detach(), dim=0).cpu().numpy()
+        return normalized @ weights
 
     def compute_difficulty_score(self, mirna_id: int, disease_id: int,
                                  meta_paths: np.ndarray, known_associations: np.ndarray) -> float:

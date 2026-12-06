@@ -282,6 +282,14 @@ def apply_optimized_enhancements_to_model(model, args):
             def enhanced_forward(self, g, features, mp_ins, subgraph=None):
                 """完整增强的前向传播"""
                 try:
+                    # Always initialize these values.  The historical code
+                    # referenced enhanced_info outside the conditional block,
+                    # which caused repeated fallback forward passes whenever
+                    # enhanced sampling was unavailable for a batch.
+                    enhanced_info = {}
+                    sampling_weights = None
+                    batch_size = 0
+
                     # 1. 基础前向传播
                     results = original_forward(g, features, mp_ins, subgraph)
 

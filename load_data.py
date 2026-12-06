@@ -172,7 +172,14 @@ def load_data(args):
     if args.association_based_sampling:
         strategy_tag += "_association_based_sampling"
 
-    temp_dir = '{}_temp_{}k{}'.format(args.dataset, args.k, strategy_tag)
+    # Dedicated sensitivity jobs may run concurrently.  Give each job a
+    # separate cache directory to prevent one process from observing another
+    # process's partially generated data.npy/label.npy files.
+    cache_tag = getattr(args, 'temp_cache_tag', '')
+    cache_suffix = '_{}'.format(cache_tag) if cache_tag else ''
+    temp_dir = '{}_temp_{}k{}{}'.format(
+        args.dataset, args.k, strategy_tag, cache_suffix
+    )
 
     if temp_dir in os.listdir():
         print('Load data and label(It takes time)...')

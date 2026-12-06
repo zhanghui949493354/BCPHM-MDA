@@ -56,23 +56,26 @@ class EnhancedAdaptiveSampling:
                     disease_id = int(mp_instance[0][2])
                     known_associations.append([mirna_id, disease_id])
             known_associations = np.array(known_associations)
+            self.difficulty_system.prepare_known_associations(known_associations)
 
             # 计算每个负样本的困难度
-            difficulty_scores = []
+            difficulty_dimensions = []
             for idx in negative_indices:
                 mp_instance = data[idx]
                 if len(mp_instance) > 0 and len(mp_instance[0]) >= 4:
                     mirna_id = int(mp_instance[0][0])
                     disease_id = int(mp_instance[0][2])
 
-                    difficulty = self.difficulty_system.compute_difficulty_score(
+                    dimensions = self.difficulty_system.compute_five_dimensions(
                         mirna_id, disease_id, mp_instance, known_associations
                     )
-                    difficulty_scores.append(difficulty)
+                    difficulty_dimensions.append(dimensions)
                 else:
-                    difficulty_scores.append(0.5)  # 默认中等困难度
+                    difficulty_dimensions.append(np.zeros(5))
 
-            difficulty_scores = np.array(difficulty_scores)
+            difficulty_scores = self.difficulty_system.score_dimension_matrix(
+                np.asarray(difficulty_dimensions)
+            )
 
             # 选择中等困难度样本
             percentile_25 = np.percentile(difficulty_scores, 25)
@@ -230,7 +233,7 @@ class EnhancedAdaptiveSampling:
         else:
             return np.random.choice(negative_indices, num_positive, replace=False)
 
-    def _focal_hard_mining(self, positive_indices, negative_indices, data, labels, epoch):
+    def _legacy_focal_hard_mining(self, positive_indices, negative_indices, data, labels, epoch):
         """🔧 改进版困难样本挖掘"""
         num_positive = len(positive_indices)
         print(f"   🎯 困难样本挖掘: 需要选择 {num_positive} 个负样本")
