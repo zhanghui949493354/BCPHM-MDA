@@ -6,3 +6,6 @@ __pycache__/
 *.log
 result/
 results/
+
+/data/*
+!/data/README.md

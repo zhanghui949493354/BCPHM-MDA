@@ -76,19 +76,19 @@ def load_data(args):
     k = args.k
 
     # 加载数据
-    mirna_mirna = pd.read_csv(f'../dataset/{dataset}/mi_final.csv', header=None, low_memory=False)
+    mirna_mirna = pd.read_csv(f'../data/{dataset}/mi_final.csv', header=None, low_memory=False)
     mirna_mirna_link = topk_filtering(mirna_mirna.values, k)
     print(f"mirna_mirna_link: {mirna_mirna_link.shape}")
-    disease_disease = pd.read_csv(f'../dataset/{dataset}/di_final.csv', header=None, low_memory=False)
+    disease_disease = pd.read_csv(f'../data/{dataset}/di_final.csv', header=None, low_memory=False)
     disease_disease_link = topk_filtering(disease_disease.values, k)
     print(f"disease_disease_link: {disease_disease_link.shape}")
-    mirna_disease = pd.read_csv(f'../dataset/{dataset}/MDA.csv', header=None, low_memory=False)
+    mirna_disease = pd.read_csv(f'../data/{dataset}/MDA.csv', header=None, low_memory=False)
     mirna_disease_link = np.array(np.where(mirna_disease == 1)).T
     print(f"mirna_disease_link: {mirna_disease_link.shape}")
     disease_mirna_link = np.array(np.where(mirna_disease.T == 1)).T
 
     # 新增：加载 di-lnc 关联数据
-    lnc_disease = pd.read_csv(f'../dataset/lncRNA/{dataset}/6-lncRNA_disease_association_matrix.csv', index_col=0,
+    lnc_disease = pd.read_csv(f'../data/lncRNA/{dataset}/6-lncRNA_disease_association_matrix.csv', index_col=0,
                               low_memory=False)
     disease_lnc = lnc_disease.T
     print(f"----疾病-lncRNA关联矩阵维度: {disease_lnc.shape}")
@@ -97,7 +97,7 @@ def load_data(args):
     lnc_disease_link = np.array(np.where(disease_lnc.values.T == 1)).T
 
     # 新增：加载 lnc-mi 关联数据
-    mirna_lnc = pd.read_csv(f'../dataset/lncRNA/{dataset}/6-miRNA_lncRNA_association_matrix.csv', index_col=0,
+    mirna_lnc = pd.read_csv(f'../data/lncRNA/{dataset}/6-miRNA_lncRNA_association_matrix.csv', index_col=0,
                             low_memory=False)
     lnc_mirna = mirna_lnc.T
     print(f"-----lncRNA-miRNA关联矩阵维度: {lnc_mirna.shape}")
@@ -106,7 +106,7 @@ def load_data(args):
     mirna_lnc_link = np.array(np.where(lnc_mirna.values.T == 1)).T
 
     # 新增：加载 lnc-lnc 相似性矩阵
-    lnc_lnc = pd.read_csv(f'../dataset/lncRNA/data4 similarity network/LCS.csv', header=0, low_memory=False)
+    lnc_lnc = pd.read_csv(f'../data/lncRNA/data4 similarity network/LCS.csv', header=0, low_memory=False)
     lnc_lnc_link = topk_filtering(lnc_lnc.values, k)
     print(f"lnc_lnc_link: {lnc_lnc_link.shape}")
 
@@ -536,7 +536,7 @@ def load_data(args):
         if 'lnc' in g.ntypes:
             try:
                 # 加载lncRNA相似性矩阵
-                lnc_lnc_sim = pd.read_csv(f'../dataset/lncRNA/data4 similarity network/LCS.csv', header=0)
+                lnc_lnc_sim = pd.read_csv(f'../data/lncRNA/data4 similarity network/LCS.csv', header=0)
                 lnc_hypergraph_adj = build_hypergraph(lnc_lnc_sim.values, num_neighbor)
                 lnc_G = loadGR1(lnc_hypergraph_adj)
                 lnc_G = torch.from_numpy(lnc_G).to(torch.float32)

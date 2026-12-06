@@ -50,8 +50,8 @@ class CompleteDifficultyMeasurement:
         """加载相似性矩阵"""
         try:
             dataset = self.args.dataset
-            self.mirna_sim = pd.read_csv(f'../dataset/{dataset}/mi_final.csv', header=None).values
-            self.disease_sim = pd.read_csv(f'../dataset/{dataset}/di_final.csv', header=None).values
+            self.mirna_sim = pd.read_csv(f'../data/{dataset}/mi_final.csv', header=None).values
+            self.disease_sim = pd.read_csv(f'../data/{dataset}/di_final.csv', header=None).values
             print(f"✅ 相似性矩阵加载成功: miRNA({self.mirna_sim.shape}), Disease({self.disease_sim.shape})")
         except Exception as e:
             print(f"⚠️ 相似性矩阵加载失败: {e}")

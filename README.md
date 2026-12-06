@@ -8,23 +8,11 @@ This repository provides the BCPHM-MDA model, training and evaluation code. The 
 
 Install mutually compatible PyTorch and DGL builds for your platform and CUDA version, then install the remaining dependencies with python -m pip install -r requirements.txt. The archived drivers use CUDA device 0 by default. End-to-end training and reproduction of the manuscript tables have not been verified for this release.
 
-## Data layout
+## Data
 
-Place the input data next to the repository. Dataset files are supplied separately.
-
-    dataset/
-      3.2/ or 4/
-        mi_final.csv
-        di_final.csv
-        MDA.csv
-      lncRNA/
-        3.2/ or 4/
-          6-lncRNA_disease_association_matrix.csv
-          6-miRNA_lncRNA_association_matrix.csv
-        data4 similarity network/
-          LCS.csv
+Place the HMDD input files in the [data directory](data/README.md). The repository includes the directory layout and file names.
 
 ## Run
 
-    python run_main.py --dataset 3.2
-    python run_main.py --dataset 4.0
+    python code/run_main.py --dataset 3.2
+    python code/run_main.py --dataset 4.0

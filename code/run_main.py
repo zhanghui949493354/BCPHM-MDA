@@ -14,9 +14,9 @@ def main():
 
     project = Path(__file__).resolve().parent
     version = "3.2" if options.dataset == "3.2" else "4"
-    files = [project.parent / "dataset" / version / name
+    files = [project.parent / "data" / version / name
              for name in ("mi_final.csv", "di_final.csv", "MDA.csv")]
-    lnc = project.parent / "dataset" / "lncRNA"
+    lnc = project.parent / "data" / "lncRNA"
     files.extend(lnc / version / name for name in
                  ("6-lncRNA_disease_association_matrix.csv", "6-miRNA_lncRNA_association_matrix.csv"))
     files.append(lnc / "data4 similarity network" / "LCS.csv")
